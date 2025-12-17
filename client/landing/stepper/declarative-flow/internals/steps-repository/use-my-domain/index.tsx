@@ -100,6 +100,7 @@ const UseMyDomain: StepType< {
 						...verificationData,
 					} );
 					submit( { ownershipVerificationCompleted: true, domain } );
+					return;
 				} catch ( error ) {
 					// Validation failed - call onDone to display error and stay on current step
 					if ( onDone ) {

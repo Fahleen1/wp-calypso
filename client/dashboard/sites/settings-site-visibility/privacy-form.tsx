@@ -11,9 +11,8 @@ import { ButtonStack } from '../../components/button-stack';
 import { Card, CardBody } from '../../components/card';
 import InlineSupportLink from '../../components/inline-support-link';
 import Notice from '../../components/notice';
-import { useDomainConnectionSetupTemplateUrl } from '../../utils/domain';
 import { isDashboardBackport } from '../../utils/is-dashboard-backport';
-import { redirectToDashboardLink, wpcomLink } from '../../utils/link';
+import { buildDashboardRedirectUrl, useDashboardRedirectParams, wpcomLink } from '../../utils/link';
 import { ShareSiteForm } from './share-site-form';
 import type { Site, SiteSettings } from '@automattic/api-core';
 import type { Field, Form } from '@wordpress/dataviews';
@@ -118,7 +117,7 @@ const robotForm = {
 } satisfies Form;
 
 export function PrivacyForm( { site, settings }: { site: Site; settings: SiteSettings } ) {
-	const domainConnectionSetupUrl = useDomainConnectionSetupTemplateUrl();
+	const redirectParams = useDashboardRedirectParams();
 	const { data: domains = [] } = useQuery( {
 		...domainsQuery(),
 		select: ( data ) => {
@@ -158,16 +157,15 @@ export function PrivacyForm( { site, settings }: { site: Site; settings: SiteSet
 	const { isPending } = mutation;
 
 	const getAddNewDomainUrl = () => {
-		const backUrl = redirectToDashboardLink( { supportBackport: true } );
+		const backUrl = buildDashboardRedirectUrl( redirectParams );
 		if ( isDashboardBackport() ) {
 			return addQueryArgs( `/domains/add/${ site.slug }`, { redirect_to: backUrl } );
 		}
 
 		return addQueryArgs( wpcomLink( '/setup/domain' ), {
 			siteSlug: site.slug,
-			domainConnectionSetupUrl,
-			redirect_to: backUrl,
 			back_to: backUrl,
+			...redirectParams,
 		} );
 	};
 

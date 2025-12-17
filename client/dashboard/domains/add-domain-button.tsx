@@ -2,30 +2,29 @@ import { Button, Dropdown, MenuItem } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { search, globe, chevronUp, chevronDown } from '@wordpress/icons';
 import { addQueryArgs } from '@wordpress/url';
-import { redirectToDashboardLink, wpcomLink } from '../utils/link';
+import { buildDashboardRedirectUrl, createDashboardRedirectParams, wpcomLink } from '../utils/link';
 
 export function AddDomainButton( {
 	siteSlug,
-	domainConnectionSetupUrl,
 	redirectTo,
 }: {
 	siteSlug?: string;
-	domainConnectionSetupUrl?: string;
 	redirectTo?: string;
 } ) {
 	const buildQueryArgs = () => {
+		const redirectParams = createDashboardRedirectParams();
 		const queryArgs: Record< string, string > = {};
 		if ( siteSlug ) {
 			queryArgs.siteSlug = siteSlug;
 		}
-		if ( domainConnectionSetupUrl ) {
-			queryArgs.domainConnectionSetupUrl = domainConnectionSetupUrl;
-		}
 		if ( redirectTo ) {
 			queryArgs.redirect_to = redirectTo;
 		}
+		if ( redirectParams.dashboard ) {
+			queryArgs.dashboard = redirectParams.dashboard;
+		}
 
-		queryArgs.back_to = redirectToDashboardLink();
+		queryArgs.back_to = buildDashboardRedirectUrl( redirectParams );
 		return queryArgs;
 	};
 

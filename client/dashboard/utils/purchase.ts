@@ -14,7 +14,7 @@ import { addQueryArgs } from '@wordpress/url';
 import { isAkismetPro500Plan } from './akismet';
 import { isWithinLast, isWithinNext, getDateFromCreditCardExpiry } from './datetime';
 import { isGSuiteProductSlug } from './gsuite';
-import { redirectToDashboardLink, wpcomLink } from './link';
+import { buildDashboardRedirectUrl, createDashboardRedirectParams, wpcomLink } from './link';
 import { encodeProductForUrl } from './wpcom-checkout';
 import type { Product, Purchase, Site } from '@automattic/api-core';
 
@@ -467,14 +467,15 @@ export function getRenewUrlForPurchases(
 	const checkoutSiteSlug = checkoutSiteSlugForUrl || firstPurchase.site_slug || '';
 	const servicePath = getServicePathForCheckoutFromPurchase( firstPurchase );
 	const purchaseIds = purchases.map( ( purchase ) => purchase.ID ).join( ',' );
-	const backUrl = redirectToDashboardLink();
+	const redirectParams = createDashboardRedirectParams();
+	const backUrl = buildDashboardRedirectUrl( redirectParams );
 	return addQueryArgs(
 		wpcomLink(
 			`/checkout/${ servicePath }${ checkoutProductSlug }/renew/${ purchaseIds }/${ checkoutSiteSlug }`
 		),
 		{
 			cancel_to: backUrl,
-			redirect_to: backUrl,
+			...redirectParams,
 		}
 	);
 }

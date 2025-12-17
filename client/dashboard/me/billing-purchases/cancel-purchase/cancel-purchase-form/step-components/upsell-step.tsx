@@ -16,7 +16,11 @@ import imgMonthlyPayments from 'calypso/assets/images/cancellation/monthly-payme
 import imgSwitchPlan from 'calypso/assets/images/cancellation/switch-plan.png';
 import { useAnalytics } from '../../../../../app/analytics';
 import { useHelpCenter } from '../../../../../app/help-center';
-import { redirectToDashboardLink, wpcomLink } from '../../../../../utils/link';
+import {
+	buildDashboardRedirectUrl,
+	createDashboardRedirectParams,
+	wpcomLink,
+} from '../../../../../utils/link';
 import type { PlanProduct, Purchase } from '@automattic/api-core';
 
 type UpsellProps = {
@@ -194,7 +198,14 @@ export default function UpsellStep( {
 					) }
 				</Upsell>
 			);
-		case 'upgrade-atomic':
+		case 'upgrade-atomic': {
+			const redirectParams = createDashboardRedirectParams();
+			// Strip /cancel from the redirect path
+			const cancelToPath = redirectParams.redirect_to.replace( '/cancel', '' );
+			const cancelToUrl = buildDashboardRedirectUrl( {
+				...redirectParams,
+				redirect_to: cancelToPath,
+			} );
 			return (
 				<Upsell
 					/* translators: %(numberOfPluginsThemes)s is number representing the count of plugins and themes */
@@ -208,10 +219,9 @@ export default function UpsellStep( {
 					acceptButtonUrl={ wpcomLink(
 						`/checkout/${
 							purchase.site_slug
-						}/business?coupon=${ couponCode }&cancel_to=${ redirectToDashboardLink().replace(
-							'/cancel',
-							''
-						) }`
+						}/business?coupon=${ couponCode }&cancel_to=${ cancelToUrl }&dashboard=${
+							redirectParams.dashboard
+						}&redirect_to=${ encodeURIComponent( cancelToPath ) }`
 					) }
 					onAccept={ () => {
 						recordTracksEvent( 'calypso_cancellation_upgrade_at_step_upgrade_click' );
@@ -239,6 +249,7 @@ export default function UpsellStep( {
 					) }
 				</Upsell>
 			);
+		}
 		case 'downgrade-monthly':
 			return (
 				<Upsell

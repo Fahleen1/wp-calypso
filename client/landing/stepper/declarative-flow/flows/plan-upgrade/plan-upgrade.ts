@@ -2,7 +2,7 @@ import { PLAN_UPGRADE_FLOW } from '@automattic/onboarding';
 import { resolveSelect } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
 import { addQueryArgs } from '@wordpress/url';
-import { dashboardOrigins } from 'calypso/dashboard/utils/link';
+import { buildDashboardRedirectUrl, dashboardOrigins } from 'calypso/dashboard/utils/link';
 import { STEPS } from 'calypso/landing/stepper/declarative-flow/internals/steps';
 import { FlowV2, SubmitHandler } from 'calypso/landing/stepper/declarative-flow/internals/types';
 import { useQuery } from 'calypso/landing/stepper/hooks/use-query';
@@ -65,10 +65,16 @@ const planUpgradeFlow: FlowV2< typeof initialize > = {
 		const query = useQuery();
 		const selectedFeature = query.get( 'feature' ) ?? undefined;
 		const backTo = query.get( 'back_to' ) ?? query.get( 'cancel_to' ) ?? undefined;
+		const dashboard = query.get( 'dashboard' ) ?? undefined;
+		const redirectTo = query.get( 'redirect_to' ) ?? undefined;
 
-		// Validate back_to to prevent open redirect - must not be external (expect for allowed origins).
+		// Build safe back URL from dashboard params, or fall back to back_to/cancel_to
+		const dashboardBackTo = buildDashboardRedirectUrl( { dashboard, redirect_to: redirectTo } );
+
+		// Validate back_to to prevent open redirect - must not be external (except for allowed origins).
 		const isValidBackTo = dashboardOrigins().some( ( origin ) => backTo?.startsWith( origin ) );
-		const safeBackTo = backTo && ( ! isExternal( backTo ) || isValidBackTo ) ? backTo : '/sites';
+		const safeBackTo =
+			backTo && ( ! isExternal( backTo ) || isValidBackTo ) ? backTo : dashboardBackTo;
 
 		return {
 			[ STEPS.UNIFIED_PLANS.slug ]: {
@@ -96,7 +102,8 @@ const planUpgradeFlow: FlowV2< typeof initialize > = {
 	useStepNavigation() {
 		const query = useQuery();
 		const siteSlug = query.get( 'siteSlug' );
-		const redirectTo = query.get( 'redirect_to' );
+		const dashboard = query.get( 'dashboard' ) ?? undefined;
+		const redirectTo = query.get( 'redirect_to' ) ?? undefined;
 
 		const submit: SubmitHandler< typeof initialize > = ( submittedStep ) => {
 			const { slug, providedDependencies } = submittedStep;
@@ -110,11 +117,17 @@ const planUpgradeFlow: FlowV2< typeof initialize > = {
 							const checkoutUrl = `/checkout/${ encodeURIComponent( siteSlug ) }/${ selectedPlan }`;
 							const currentPath = window.location.href.replace( window.location.origin, '' );
 
+							// Build the final redirect URL using dashboard params
+							const finalRedirect = buildDashboardRedirectUrl( {
+								dashboard,
+								redirect_to: redirectTo,
+							} );
+
 							// Build checkout URL with query params
 							// Note: Not using goToCheckout utility because it hardcodes signup=1
 							// Checkout validates redirect_to to prevent open redirects
 							const finalUrl = addQueryArgs( checkoutUrl, {
-								redirect_to: redirectTo || '/sites',
+								redirect_to: finalRedirect,
 								cancel_to: currentPath,
 							} );
 

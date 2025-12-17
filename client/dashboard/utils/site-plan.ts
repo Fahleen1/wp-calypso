@@ -14,7 +14,7 @@ import {
 import { purchaseSettingsRoute, purchasesRoute } from '../app/router/me';
 import { hasPlanFeature } from '../utils/site-features';
 import { isDashboardBackport } from './is-dashboard-backport';
-import { wpcomLink } from './link';
+import { useDashboardRedirectParams, wpcomLink } from './link';
 import { isCommerceGarden, isSelfHostedJetpackConnected } from './site-types';
 import type {
 	JetpackFeatureSlug,
@@ -136,6 +136,7 @@ export function useSitePlanManageURL( site: Site, purchase?: Purchase ) {
 	const router = useRouter();
 	const host = typeof window !== 'undefined' ? window.location.host : 'wordpress.com';
 	const protocol = typeof window !== 'undefined' ? window.location.protocol : 'https:';
+	const redirectParams = useDashboardRedirectParams();
 
 	if ( site.is_wpcom_staging_site ) {
 		return undefined;
@@ -150,9 +151,13 @@ export function useSitePlanManageURL( site: Site, purchase?: Purchase ) {
 	}
 
 	if ( site.plan?.is_free ) {
+		const dashboardParams = new URLSearchParams( {
+			dashboard: redirectParams.dashboard,
+			redirect_to: redirectParams.redirect_to,
+		} ).toString();
 		return isCommerceGarden( site )
-			? wpcomLink( `/setup/woo-hosted-plans?siteSlug=${ site.slug }` )
-			: wpcomLink( `/setup/plan-upgrade?siteSlug=${ site.slug }` );
+			? wpcomLink( `/setup/woo-hosted-plans?siteSlug=${ site.slug }&${ dashboardParams }` )
+			: wpcomLink( `/setup/plan-upgrade?siteSlug=${ site.slug }&${ dashboardParams }` );
 	}
 
 	if ( isDashboardBackport() ) {

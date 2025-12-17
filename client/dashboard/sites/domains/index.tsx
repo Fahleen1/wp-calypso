@@ -5,7 +5,6 @@ import { filterSortAndPaginate } from '@wordpress/dataviews';
 import { createInterpolateElement } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { useAuth } from '../../app/auth';
-import { useAppContext } from '../../app/context';
 import { usePersistentView } from '../../app/hooks/use-persistent-view';
 import { siteRoute, siteDomainsRoute, siteSettingsRedirectRoute } from '../../app/router/sites';
 import { DataViews, DataViewsCard } from '../../components/dataviews';
@@ -20,7 +19,6 @@ import {
 	SITE_CONTEXT_VIEW,
 	BulkActionsProgressNotice,
 } from '../../domains/dataviews';
-import { useDomainConnectionSetupTemplateUrl } from '../../utils/domain';
 import PrimaryDomainSelector from './primary-domain-selector';
 import type { DomainSummary } from '@automattic/api-core';
 
@@ -62,22 +60,14 @@ function SiteDomains() {
 		fields
 	);
 
-	const { basePath } = useAppContext();
-	const domainConnectionSetupUrl = useDomainConnectionSetupTemplateUrl();
-	const redirectTo = `${ basePath }/sites/${ site.slug }/domains`;
+	const redirectTo = `/sites/${ site.slug }/domains`;
 
 	return (
 		<PageLayout
 			header={
 				<PageHeader
 					title={ __( 'Domains' ) }
-					actions={
-						<AddDomainButton
-							siteSlug={ site.slug }
-							domainConnectionSetupUrl={ domainConnectionSetupUrl }
-							redirectTo={ redirectTo }
-						/>
-					}
+					actions={ <AddDomainButton siteSlug={ site.slug } redirectTo={ redirectTo } /> }
 				/>
 			}
 			notices={ <BulkActionsProgressNotice /> }

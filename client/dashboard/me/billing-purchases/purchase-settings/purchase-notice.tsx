@@ -10,7 +10,11 @@ import { useAnalytics } from '../../../app/analytics';
 import { useAuth } from '../../../app/auth';
 import { changePaymentMethodRoute, purchaseSettingsRoute } from '../../../app/router/me';
 import Notice from '../../../components/notice';
-import { wpcomLink } from '../../../utils/link';
+import {
+	buildDashboardRedirectUrl,
+	createDashboardRedirectParams,
+	wpcomLink,
+} from '../../../utils/link';
 import {
 	isExpired,
 	isIncludedWithPlan,
@@ -247,9 +251,14 @@ function TrialNotice( { purchase }: { purchase: Purchase } ) {
 				to_checkout: false,
 			} );
 
-			window.location.href = wpcomLink(
-				`/setup/woo-hosted-plans?siteSlug=${ purchase.site_slug ?? '' }`
-			);
+			const redirectParams = createDashboardRedirectParams();
+			const backUrl = buildDashboardRedirectUrl( redirectParams );
+			const params = new URLSearchParams( {
+				siteSlug: purchase.site_slug ?? '',
+				cancel_to: backUrl,
+				...redirectParams,
+			} );
+			window.location.href = wpcomLink( `/setup/woo-hosted-plans?${ params.toString() }` );
 			return;
 		}
 

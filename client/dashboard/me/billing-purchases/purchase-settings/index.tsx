@@ -60,7 +60,11 @@ import SiteIcon from '../../../components/site-icon';
 import SiteBandwidthStat from '../../../sites/overview-plan-card/site-bandwidth-stat';
 import SiteStorageStat from '../../../sites/overview-plan-card/site-storage-stat';
 import { formatDate } from '../../../utils/datetime';
-import { redirectToDashboardLink, wpcomLink } from '../../../utils/link';
+import {
+	buildDashboardRedirectUrl,
+	createDashboardRedirectParams,
+	wpcomLink,
+} from '../../../utils/link';
 import {
 	getBillPeriodLabel,
 	getTitleForDisplay,
@@ -126,7 +130,13 @@ function getUpgradeUrl( purchase: Purchase ): string | undefined {
 	}
 
 	if ( purchase.is_woo_hosted_product ) {
-		return wpcomLink( `/setup/woo-hosted-plans?siteSlug=${ purchase.site_slug }` );
+		const redirectParams = createDashboardRedirectParams();
+		const backUrl = buildDashboardRedirectUrl( redirectParams );
+		return addQueryArgs( wpcomLink( '/setup/woo-hosted-plans' ), {
+			siteSlug: purchase.site_slug,
+			cancel_to: backUrl,
+			...redirectParams,
+		} );
 	}
 
 	return getWpcomPlanGridUrl( purchase.site_slug );
@@ -149,10 +159,12 @@ function getExpiredNewPlanUrl( purchase: Purchase ): string {
 }
 
 function getWpcomPlanGridUrl( siteSlug: string | undefined ): string {
-	const backUrl = redirectToDashboardLink();
+	const redirectParams = createDashboardRedirectParams();
+	const backUrl = buildDashboardRedirectUrl( redirectParams );
 	return addQueryArgs( wpcomLink( '/setup/plan-upgrade' ), {
 		...( siteSlug && { siteSlug } ),
 		cancel_to: backUrl,
+		...redirectParams,
 	} );
 }
 

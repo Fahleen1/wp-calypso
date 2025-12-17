@@ -1,7 +1,9 @@
 import { TRANSFERRING_HOSTED_SITE_FLOW } from '@automattic/onboarding';
 import { useDispatch } from '@wordpress/data';
 import { useDispatch as useReduxDispatch } from 'react-redux';
+import { buildDashboardRedirectUrl } from 'calypso/dashboard/utils/link';
 import { useIsValidWooPartner } from 'calypso/landing/stepper/hooks/use-is-valid-woo-partner';
+import { useQuery } from 'calypso/landing/stepper/hooks/use-query';
 import { useSiteData } from 'calypso/landing/stepper/hooks/use-site-data';
 import { ONBOARD_STORE } from 'calypso/landing/stepper/stores';
 import { useSelector } from 'calypso/state';
@@ -36,7 +38,20 @@ const transferringHostedSite: Flow = {
 		};
 		const dispatch = useReduxDispatch();
 
+		const query = useQuery();
+		const dashboard = query.get( 'dashboard' ) ?? undefined;
+		const redirectTo = query.get( 'redirect_to' ) ?? undefined;
+
 		const getRedirectTo = ( providedDependencies: ProvidedDependencies ) => {
+			// If dashboard params are present, redirect back to the dashboard.
+			// This takes priority because the user came from the dashboard and should return there.
+			if ( dashboard ) {
+				return buildDashboardRedirectUrl( {
+					dashboard,
+					redirect_to: redirectTo,
+				} );
+			}
+
 			if ( providedDependencies?.redirectTo ) {
 				return providedDependencies.redirectTo as string;
 			}

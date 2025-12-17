@@ -11,7 +11,7 @@ import { MinimalRequestCartProduct } from '@automattic/shopping-cart';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { addQueryArgs, getQueryArgs } from '@wordpress/url';
 import { useEffect } from 'react';
-import { dashboardLink } from 'calypso/dashboard/utils/link';
+import { buildDashboardRedirectUrl, dashboardLink } from 'calypso/dashboard/utils/link';
 import { hasPlanFeature } from 'calypso/dashboard/utils/site-features';
 import { SIGNUP_DOMAIN_ORIGIN } from 'calypso/lib/analytics/signup';
 import wpcom from 'calypso/lib/wp';
@@ -90,8 +90,13 @@ const domain: FlowV2< typeof initialize > = {
 			[]
 		);
 
-		const redirectTo = useQuery().get( 'redirect_to' ) || undefined;
+		const query = useQuery();
+		const dashboard = query.get( 'dashboard' ) ?? undefined;
+		const redirectTo = query.get( 'redirect_to' ) ?? undefined;
 		const defaultRedirect = dashboardLink( `/sites/${ siteSlug }/domains` );
+
+		// Build final redirect URL from dashboard params
+		const redirectFromParams = buildDashboardRedirectUrl( { dashboard, redirect_to: redirectTo } );
 
 		const goToCheckout = ( siteSlug: string ) => {
 			// Check if cart contains only one domain product and it's a domain connection
@@ -101,11 +106,11 @@ const domain: FlowV2< typeof initialize > = {
 			const hasOnlyDomainConnection =
 				domainCartItems && domainCartItems.length === 1 && isDomainMapping( domainCartItems[ 0 ] );
 
-			// Use the redirect_to query param if provided, otherwise fall back to v2 domains
-			let destination = redirectTo || dashboardLink( `/sites/${ siteSlug }/domains` );
+			// Use the redirect from params if provided, otherwise fall back to domains page
+			let destination = redirectFromParams || dashboardLink( `/sites/${ siteSlug }/domains` );
 
 			// But send domain-only connects to domain-connection-setup.
-			if ( ! redirectTo && hasOnlyDomainConnection ) {
+			if ( ! redirectFromParams && hasOnlyDomainConnection ) {
 				const domain = domainCartItems[ 0 ].meta;
 				if ( domain ) {
 					destination = dashboardLink( `/domains/${ domain }/domain-connection-setup` );
@@ -118,7 +123,11 @@ const domain: FlowV2< typeof initialize > = {
 					redirect_to: destination,
 					signup: 1,
 					cancel_to: new URL(
-						addQueryArgs( '/setup/domain', { siteSlug, redirect_to: redirectTo } ),
+						addQueryArgs( '/setup/domain', {
+							siteSlug,
+							dashboard,
+							redirect_to: redirectTo,
+						} ),
 						window.location.href
 					).href,
 				} )
@@ -163,10 +172,14 @@ const domain: FlowV2< typeof initialize > = {
 					// replace the location to delete processing step from history.
 					return window.location.assign(
 						addQueryArgs( `/checkout/${ encodeURIComponent( siteSlug ) }`, {
-							redirect_to: redirectTo || defaultRedirect,
+							redirect_to: redirectFromParams || defaultRedirect,
 							signup: 0,
 							cancel_to: new URL(
-								addQueryArgs( '/setup/domain', { siteSlug, redirect_to: redirectTo } ),
+								addQueryArgs( '/setup/domain', {
+									siteSlug,
+									dashboard,
+									redirect_to: redirectTo,
+								} ),
 								window.location.href
 							).href,
 						} )
@@ -179,13 +192,12 @@ const domain: FlowV2< typeof initialize > = {
 						providedDependencies.ownershipVerificationCompleted &&
 						'domain' in providedDependencies
 					) {
-						const queryArgs = getQueryArgs( window.location.href );
-						const domainConnectionSetupUrl = queryArgs.domainConnectionSetupUrl as
-							| string
-							| undefined;
-						window.location.href = domainConnectionSetupUrl
-							? domainConnectionSetupUrl.replace( '%s', providedDependencies.domain )
-							: defaultRedirect;
+						// Redirect to domain connection setup page using dashboard params
+						window.location.href = buildDashboardRedirectUrl( {
+							dashboard,
+							redirect_to: `/domains/${ providedDependencies.domain }/domain-connection-setup`,
+						} );
+						return;
 					}
 
 					if (
@@ -225,21 +237,19 @@ const domain: FlowV2< typeof initialize > = {
 						const hasPaidPlan = siteHasPaidPlan( site );
 
 						if ( isDomainMapping && ( mappingIsFree || hasPaidPlan ) ) {
-							const queryArgs = getQueryArgs( window.location.href );
-							const domainConnectionSetupUrl = queryArgs.domainConnectionSetupUrl as
-								| string
-								| undefined;
 							const domain = providedDependencies.domainCartItem.meta;
 
 							// Use pending action for domain mapping
 							// Note: Verification (if required) is handled in the step before submission
 							setPendingAction( async () => {
 								await wpcom.req.post( `/sites/${ site.ID }/add-domain-mapping`, { domain } );
-								/// Redirect to appropriate domains page
-								const redirectUrl =
-									domainConnectionSetupUrl && domain
-										? domainConnectionSetupUrl.replace( '%s', domain )
-										: defaultRedirect;
+								// Redirect to domain connection setup page using dashboard params
+								const redirectUrl = domain
+									? buildDashboardRedirectUrl( {
+											dashboard,
+											redirect_to: `/domains/${ domain }/domain-connection-setup`,
+									  } )
+									: defaultRedirect;
 								return {
 									redirectTo: redirectUrl,
 								};

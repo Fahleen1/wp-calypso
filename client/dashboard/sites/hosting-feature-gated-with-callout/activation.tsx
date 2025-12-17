@@ -6,7 +6,7 @@ import { useAnalytics } from '../../app/analytics';
 import { Callout } from '../../components/callout';
 import { CalloutOverlay } from '../../components/callout-overlay';
 import { isDashboardBackport } from '../../utils/is-dashboard-backport';
-import { redirectToDashboardLink, wpcomLink } from '../../utils/link';
+import { useDashboardRedirectParams, wpcomLink } from '../../utils/link';
 import HostingFeatureActivationModal from '../hosting-feature-activation-modal';
 import HostingFeatureList from '../hosting-feature-list';
 import illustrationUrl from './upsell-illustration.svg';
@@ -29,6 +29,7 @@ export default function ActivationCallout( {
 }: ActivationCalloutProps ) {
 	const { recordTracksEvent } = useAnalytics();
 	const [ isModalOpen, setIsModalOpen ] = useState( false );
+	const redirectParams = useDashboardRedirectParams();
 
 	useEffect( () => {
 		recordTracksEvent( 'calypso_dashboard_hosting_feature_activation_impression', {
@@ -54,7 +55,7 @@ export default function ActivationCallout( {
 			feature,
 			initiate_transfer_context: 'hosting',
 			initiate_transfer_geo_affinity: options.geo_affinity || '',
-			redirect_to: redirectToDashboardLink( { supportBackport: true } ),
+			...redirectParams,
 		} );
 	};
 

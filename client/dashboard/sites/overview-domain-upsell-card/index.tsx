@@ -10,7 +10,7 @@ import { getDomainAndPlanUpsellUrl } from 'calypso/lib/domains';
 import { Callout } from '../../components/callout';
 import { TextBlur } from '../../components/text-blur';
 import UpsellCTAButton from '../../components/upsell-cta-button';
-import { redirectToDashboardLink, wpcomLink } from '../../utils/link';
+import { buildDashboardRedirectUrl, useDashboardRedirectParams, wpcomLink } from '../../utils/link';
 import { DomainUpsellIllustraction } from './upsell-illustration';
 import type { Site } from '@automattic/api-core';
 
@@ -51,8 +51,8 @@ const DomainUpsellCardContent = ( {
 } ) => {
 	const [ isSubmitting, setIsSubmitting ] = useState( false );
 	const { search, suggestedDomain } = useDomainSuggestion( site );
-
-	const backUrl = redirectToDashboardLink( { supportBackport: true } );
+	const redirectParams = useDashboardRedirectParams();
+	const backUrl = buildDashboardRedirectUrl( redirectParams );
 	const handleUpsell = async () => {
 		if ( suggestedDomain ) {
 			setIsSubmitting( true );
@@ -79,7 +79,7 @@ const DomainUpsellCardContent = ( {
 		} else {
 			window.location.href = addQueryArgs( wpcomLink( `/checkout/${ site.slug }` ), {
 				cancel_to: backUrl,
-				redirect_to: backUrl,
+				...redirectParams,
 			} );
 		}
 	};

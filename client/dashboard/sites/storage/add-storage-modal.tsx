@@ -13,7 +13,7 @@ import { __, sprintf } from '@wordpress/i18n';
 import { addQueryArgs } from '@wordpress/url';
 import filesize from 'filesize';
 import { useState } from 'react';
-import { redirectToDashboardLink, wpcomLink } from '../../utils/link';
+import { buildDashboardRedirectUrl, useDashboardRedirectParams, wpcomLink } from '../../utils/link';
 import { StorageCapacityStat } from './storage-capacity-stat';
 import {
 	getStorageAddOnProduct,
@@ -46,6 +46,7 @@ export function AddStorageModal( { site, isOpen, onClose }: AddStorageModalProps
 	);
 
 	const [ userSelectedTier, setUserSelectedTier ] = useState< StorageTierOption | null >( null );
+	const redirectParams = useDashboardRedirectParams();
 
 	if ( ! isOpen ) {
 		return null;
@@ -120,14 +121,14 @@ export function AddStorageModal( { site, isOpen, onClose }: AddStorageModalProps
 			return;
 		}
 
-		const backUrl = redirectToDashboardLink( { supportBackport: true } );
+		const backUrl = buildDashboardRedirectUrl( redirectParams );
 		const checkoutUrl = addQueryArgs(
 			wpcomLink(
 				`/checkout/${ site.slug }/${ storageProduct.product_slug }:-q-${ selectedTier.quantity }`
 			),
 			{
 				cancel_to: backUrl,
-				return_to: backUrl,
+				...redirectParams,
 			}
 		);
 

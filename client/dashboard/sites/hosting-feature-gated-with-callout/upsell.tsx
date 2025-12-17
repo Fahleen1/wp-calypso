@@ -6,7 +6,7 @@ import { addQueryArgs } from '@wordpress/url';
 import React from 'react';
 import { Callout } from '../../components/callout';
 import UpsellCTAButton from '../../components/upsell-cta-button';
-import { redirectToDashboardLink, wpcomLink } from '../../utils/link';
+import { buildDashboardRedirectUrl, useDashboardRedirectParams, wpcomLink } from '../../utils/link';
 import illustrationUrl from './upsell-illustration.svg';
 import type { CalloutProps } from '../../components/callout/types';
 import type { HostingFeatureSlug, Site } from '@automattic/api-core';
@@ -36,13 +36,15 @@ export default function UpsellCallout( {
 	upsellPlanRequirement = 'business-or-commerce',
 	feature,
 }: UpsellCalloutProps ) {
+	const redirectParams = useDashboardRedirectParams();
+
 	const handleUpsellClick = () => {
-		const backUrl = redirectToDashboardLink( { supportBackport: true } );
+		const backUrl = buildDashboardRedirectUrl( redirectParams );
 
 		window.location.href = addQueryArgs( wpcomLink( '/setup/plan-upgrade/' ), {
 			siteSlug: site.slug,
 			cancel_to: backUrl,
-			redirect_to: backUrl,
+			...redirectParams,
 			...( feature && { feature } ),
 		} );
 	};

@@ -8,7 +8,7 @@ import { store as noticesStore } from '@wordpress/notices';
 import { addQueryArgs } from '@wordpress/url';
 import { Card, CardBody } from '../../components/card';
 import { Notice } from '../../components/notice';
-import { redirectToDashboardLink, wpcomLink } from '../../utils/link';
+import { buildDashboardRedirectUrl, useDashboardRedirectParams, wpcomLink } from '../../utils/link';
 import SiteRedirectForm, { SiteRedirectFormData } from './site-redirect-form';
 
 export default function CreateSiteRedirect( {
@@ -28,6 +28,8 @@ export default function CreateSiteRedirect( {
 		enabled: false,
 	} );
 
+	const redirectParams = useDashboardRedirectParams();
+
 	if ( ! offsetRedirect ) {
 		return null;
 	}
@@ -39,7 +41,7 @@ export default function CreateSiteRedirect( {
 	const handleSubmit = async ( formData: SiteRedirectFormData ) => {
 		setIsSubmitting( true );
 
-		const backUrl = redirectToDashboardLink( { supportBackport: true } );
+		const backUrl = buildDashboardRedirectUrl( redirectParams );
 		const { shoppingCartManagerClient } = await import(
 			/* webpackChunkName: "async-load-shopping-cart" */ '../../app/shopping-cart'
 		);
@@ -57,7 +59,7 @@ export default function CreateSiteRedirect( {
 		] );
 		window.location.href = addQueryArgs( wpcomLink( `/checkout/${ siteSlug }` ), {
 			cancel_to: backUrl,
-			redirect_to: backUrl,
+			...redirectParams,
 		} );
 	};
 

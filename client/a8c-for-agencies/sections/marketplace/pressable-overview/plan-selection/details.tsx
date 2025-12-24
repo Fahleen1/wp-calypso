@@ -7,10 +7,9 @@ import SimpleList from 'calypso/a8c-for-agencies/components/simple-list';
 import { useDispatch, useSelector } from 'calypso/state';
 import { isAgencyOwner } from 'calypso/state/a8c-for-agencies/agency/selectors';
 import { recordTracksEvent } from 'calypso/state/analytics/actions';
-import { APIProductFamilyProduct } from 'calypso/state/partner-portal/types';
-import { getProductsList } from 'calypso/state/products-list/selectors';
 import { useGetProductPricingInfo } from '../../hooks/use-total-invoice-value';
 import getPressablePlan from '../lib/get-pressable-plan';
+import type { APIProductFamilyProduct } from 'calypso/a8c-for-agencies/types/products';
 
 type Props = {
 	selectedPlan: APIProductFamilyProduct | null;
@@ -34,7 +33,6 @@ export default function PlanSelectionDetails( {
 
 	const customString = translate( 'Custom' );
 
-	const userProducts = useSelector( getProductsList );
 	const { getProductPricingInfo } = useGetProductPricingInfo();
 
 	const isOwner = useSelector( isAgencyOwner );
@@ -44,7 +42,7 @@ export default function PlanSelectionDetails( {
 	const [ showManagedTooltip, setShowManagedTooltip ] = useState( false );
 
 	const { discountedCost } = selectedPlan
-		? getProductPricingInfo( userProducts, selectedPlan, 1 )
+		? getProductPricingInfo( selectedPlan, 1 )
 		: { discountedCost: 0 };
 
 	const onContactUs = useCallback( () => {

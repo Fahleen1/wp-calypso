@@ -7,51 +7,31 @@ import wpcom from 'calypso/lib/wp';
 import { useDispatch, useSelector } from 'calypso/state';
 import { getActiveAgencyId } from 'calypso/state/a8c-for-agencies/agency/selectors';
 import { errorNotice } from 'calypso/state/notices/actions';
-import { APIProductFamily, APIProductFamilyProduct } from 'calypso/state/partner-portal/types';
+import type {
+	APIProductFamily,
+	APIProductFamilyProduct,
+} from 'calypso/a8c-for-agencies/types/products';
 
-function queryProducts(
-	isPublicFacing: boolean,
-	agencyId?: number
-): Promise< APIProductFamily[] > {
-	const productsAPIPath = isPublicFacing
-		? '/jetpack-licensing/public/manage-pricing'
-		: '/jetpack-licensing/partner/product-families';
-
+async function queryProducts( agencyId?: number ): Promise< APIProductFamily[] > {
 	return wpcom.req
 		.get(
 			{
 				apiNamespace: 'wpcom/v2',
-				path: productsAPIPath,
+				path: '/agency/products',
 			},
 			{
 				...( agencyId && { agency_id: agencyId } ),
 			}
 		)
 		.then( ( data: APIProductFamily[] ) => {
-			const exclude = [
-				'free',
-				'personal',
-				'premium',
-				'professional',
-				'jetpack-backup-daily',
-				'jetpack-backup-realtime',
-				'jetpack-backup-t0',
-				'jetpack-security-daily',
-				'jetpack-security-realtime',
-			];
-
 			return data
 				.map( ( family ) => {
 					return {
 						...family,
-						products: family.products
-							.filter( ( product ) => {
-								return exclude.indexOf( product.slug ) === -1;
-							} )
-							.map( ( product ) => ( {
-								...product,
-								family_slug: family.slug,
-							} ) ),
+						products: family.products.map( ( product ) => ( {
+							...product,
+							family_slug: family.slug,
+						} ) ),
 					};
 				} )
 				.filter( ( family ) => {
@@ -60,20 +40,9 @@ function queryProducts(
 		} );
 }
 
-export function usePublicProductsQuery(): UseQueryResult< APIProductFamilyProduct[], unknown > {
-	return useProductsQuery( true );
-}
-
-const getProductsQueryKey = ( isPublicFacing: boolean, agencyId?: number ) => [
-	'a4a',
-	'marketplace',
-	'products',
-	isPublicFacing,
-	agencyId,
-];
+const getProductsQueryKey = ( agencyId?: number ) => [ 'a4a', 'marketplace', 'products', agencyId ];
 
 export default function useProductsQuery(
-	isPublicFacing = false,
 	includeRawData = false,
 	useStaleData = false
 ): UseQueryResult< APIProductFamilyProduct[], unknown > {
@@ -82,7 +51,7 @@ export default function useProductsQuery(
 	const agencyId = useSelector( getActiveAgencyId );
 
 	const queryClient = useQueryClient();
-	const data = queryClient.getQueryData( getProductsQueryKey( isPublicFacing, agencyId ) );
+	const data = queryClient.getQueryData( getProductsQueryKey( agencyId ) );
 
 	let staleTime = 0;
 
@@ -92,10 +61,10 @@ export default function useProductsQuery(
 	}
 
 	const query = useQuery( {
-		queryKey: getProductsQueryKey( isPublicFacing, agencyId ),
-		queryFn: () => queryProducts( isPublicFacing, agencyId ),
+		queryKey: getProductsQueryKey( agencyId ),
+		queryFn: () => queryProducts( agencyId ),
 		select: includeRawData ? getProductsRaw : selectAlphabeticallySortedProductOptions,
-		enabled: isPublicFacing || !! agencyId,
+		enabled: !! agencyId,
 		refetchOnWindowFocus: false,
 		staleTime,
 	} );

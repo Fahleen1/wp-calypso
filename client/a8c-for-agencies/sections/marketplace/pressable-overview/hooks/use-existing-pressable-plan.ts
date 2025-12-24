@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import useFetchLicenseCounts from 'calypso/a8c-for-agencies/data/purchases/use-fetch-license-counts';
-import { APIProductFamilyProduct } from 'calypso/state/partner-portal/types';
 import getPressablePlan from '../lib/get-pressable-plan';
+import type { APIProductFamilyProduct } from 'calypso/a8c-for-agencies/types/products';
 
 type Props = {
 	plans: APIProductFamilyProduct[];

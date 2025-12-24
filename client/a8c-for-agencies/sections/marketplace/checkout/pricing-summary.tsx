@@ -1,7 +1,5 @@
 import { formatCurrency } from '@automattic/number-formatters';
 import { useTranslate } from 'i18n-calypso';
-import { useSelector } from 'calypso/state';
-import { getProductsList } from 'calypso/state/products-list/selectors';
 import CommissionsInfo from '../commissions-info';
 import { useTotalInvoiceValue } from '../hooks/use-total-invoice-value';
 import ShoppingCartMenuItem from '../shopping-cart/shopping-cart-menu/item';
@@ -22,11 +20,9 @@ export default function PricingSummary( {
 }: Props ) {
 	const translate = useTranslate();
 
-	const userProducts = useSelector( getProductsList );
-
 	const { getTotalInvoiceValue } = useTotalInvoiceValue();
 
-	const { discountedCost, actualCost } = getTotalInvoiceValue( userProducts, items );
+	const { discountedCost, actualCost } = getTotalInvoiceValue( items );
 
 	const currency = items[ 0 ]?.currency ?? 'USD'; // FIXME: Fix if multiple currencies are supported
 

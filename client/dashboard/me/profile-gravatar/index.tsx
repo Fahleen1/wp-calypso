@@ -147,31 +147,6 @@ export default function GravatarProfileSection() {
 
 	const isRedesignEnabled = isEnabled( 'me/profile-gravatar-redesign' );
 
-	const sectionDescription = isRedesignEnabled
-		? createInterpolateElement(
-				__(
-					'Your avatar is powered by Gravatar and appears across the web. <link>What is Gravatar?</link>'
-				),
-				{
-					// @ts-expect-error children prop is injected by createInterpolateElement
-					link: <ExternalLink href="https://support.gravatar.com/basic/what-is-gravatar/" />,
-				}
-		  )
-		: createInterpolateElement(
-				sprintf(
-					/* translators: %1$s: User email */
-					__(
-						'Your WordPress profile is linked to Gravatar, making your Gravatar public by default. It might appear on other sites using Gravatar when logged in with <strong>%s</strong>. Manage your Gravatar settings on your <external>Gravatar profile</external>'
-					),
-					data.user_email
-				),
-				{
-					strong: <strong />,
-					// @ts-expect-error children prop is injected by createInterpolateElement
-					external: <ExternalLink href="https://gravatar.com/profile" />,
-				}
-		  );
-
 	return (
 		<form onSubmit={ handleSubmit }>
 			<Card>
@@ -182,7 +157,20 @@ export default function GravatarProfileSection() {
 								decoration={ <GravatarLogo fill="#3858E9" /> }
 								level={ 3 }
 								title={ __( 'Public Gravatar profile' ) }
-								description={ sectionDescription }
+								description={ createInterpolateElement(
+									sprintf(
+										/* translators: %1$s: User email */
+										__(
+											'Your WordPress profile is linked to Gravatar, making your Gravatar public by default. It might appear on other sites using Gravatar when logged in with <strong>%s</strong>. Manage your Gravatar settings on your <external>Gravatar profile</external>'
+										),
+										data.user_email
+									),
+									{
+										strong: <strong />,
+										// @ts-expect-error children prop is injected by createInterpolateElement
+										external: <ExternalLink href="https://gravatar.com/profile" />,
+									}
+								) }
 							/>
 						) }
 

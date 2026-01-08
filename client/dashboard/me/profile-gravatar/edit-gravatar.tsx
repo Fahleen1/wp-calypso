@@ -3,7 +3,8 @@ import { Button, __experimentalVStack as VStack } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { Icon, upload, caution } from '@wordpress/icons';
 import { addQueryArgs } from '@wordpress/url';
-import { useState, useEffect, useRef, CSSProperties, KeyboardEvent } from 'react';
+import clsx from 'clsx';
+import { useState, useEffect, useRef, KeyboardEvent } from 'react';
 import { ButtonStack } from '../../components/button-stack';
 
 interface EditGravatarProps {
@@ -106,21 +107,6 @@ const EditGravatar = ( {
 		}
 	};
 
-	// Create styles with hover effect
-	const overlayStyle: CSSProperties = {
-		position: 'absolute',
-		top: 0,
-		left: 0,
-		width: '100%',
-		height: '100%',
-		backgroundColor: 'rgba(0, 0, 0, 0.5)',
-		display: 'flex',
-		alignItems: 'center',
-		justifyContent: 'center',
-		opacity: isOverlayVisible ? 1 : 0,
-		transition: 'opacity 0.2s',
-	};
-
 	const openGravatarEditor = () => {
 		handleUnverifiedUserClick();
 		if ( isEmailVerified ) {
@@ -136,17 +122,8 @@ const EditGravatar = ( {
 					{ __( 'Update avatar' ) }
 				</Button>
 				{ showEmailVerificationNotice && (
-					<div
-						style={ {
-							backgroundColor: '#fff8e5',
-							padding: 12,
-							margin: '8px 0',
-							borderLeft: '3px solid #f0b849',
-						} }
-					>
-						<p style={ { marginBottom: 8 } }>
-							{ __( 'Please verify your email address to change your profile photo.' ) }
-						</p>
+					<div className="edit-gravatar__verification-notice">
+						<p>{ __( 'Please verify your email address to change your profile photo.' ) }</p>
 						<Button onClick={ closeVerifyEmailDialog } variant="secondary">
 							{ __( 'Close' ) }
 						</Button>
@@ -162,22 +139,13 @@ const EditGravatar = ( {
 				<button
 					type="button"
 					onClick={ openGravatarEditor }
-					style={ {
-						border: 'none',
-						padding: 0,
-						background: 'transparent',
-						cursor: isEmailVerified ? 'pointer' : 'default',
-					} }
+					className={ clsx( 'edit-gravatar__button', {
+						'edit-gravatar__button--disabled': ! isEmailVerified,
+					} ) }
 					aria-label={ uploadButtonLabel }
 				>
 					<div
-						style={ {
-							position: 'relative',
-							width: 48,
-							height: 48,
-							borderRadius: '50%',
-							overflow: 'hidden',
-						} }
+						className="edit-gravatar__avatar-container"
 						onMouseOver={ handleMouseOver }
 						onMouseOut={ handleMouseOut }
 						onFocus={ handleFocus }
@@ -192,18 +160,18 @@ const EditGravatar = ( {
 							alt={ __( 'Gravatar' ) }
 							width={ 48 }
 							height={ 48 }
-							style={ { objectFit: 'cover' } }
+							className="edit-gravatar__avatar-image"
 						/>
 
-						<div className="overlay-hover" style={ overlayStyle }>
-							<div style={ { color: '#fff' } }>
-								{ ! isEmailVerified && (
-									<Icon icon={ caution } size={ 24 } style={ { fill: '#fff' } } />
-								) }
+						<div
+							className={ clsx( 'edit-gravatar__overlay', {
+								'edit-gravatar__overlay--visible': isOverlayVisible,
+							} ) }
+						>
+							<div className="edit-gravatar__overlay-icon">
+								{ ! isEmailVerified && <Icon icon={ caution } size={ 24 } /> }
 
-								{ isEmailVerified && (
-									<Icon icon={ upload } size={ 24 } style={ { fill: '#fff' } } />
-								) }
+								{ isEmailVerified && <Icon icon={ upload } size={ 24 } /> }
 							</div>
 						</div>
 					</div>
@@ -214,17 +182,8 @@ const EditGravatar = ( {
 			</ButtonStack>
 
 			{ showEmailVerificationNotice && (
-				<div
-					style={ {
-						backgroundColor: '#fff8e5',
-						padding: 12,
-						margin: '8px 0',
-						borderLeft: '3px solid #f0b849',
-					} }
-				>
-					<p style={ { marginBottom: 8 } }>
-						{ __( 'Please verify your email address to change your profile photo.' ) }
-					</p>
+				<div className="edit-gravatar__verification-notice">
+					<p>{ __( 'Please verify your email address to change your profile photo.' ) }</p>
 					<Button onClick={ closeVerifyEmailDialog } variant="secondary">
 						{ __( 'Close' ) }
 					</Button>

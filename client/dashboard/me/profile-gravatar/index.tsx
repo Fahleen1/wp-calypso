@@ -181,7 +181,7 @@ export default function GravatarProfileSection() {
 										<img
 											className="gravatar-profile-redesign__avatar"
 											src={ data.avatar_URL }
-											alt=""
+											alt={ __( 'User avatar' ) }
 										/>
 										<div className="gravatar-profile-redesign__logo-badge">
 											<GravatarLogo fill="#3858E9" size={ 16 } />

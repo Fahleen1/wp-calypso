@@ -1,6 +1,6 @@
 import { userSettingsMutation, userSettingsQuery } from '@automattic/api-queries';
 import { isEnabled } from '@automattic/calypso-config';
-import { GravatarLogo } from '@automattic/components/src/logos/gravatar-logo';
+import { GravatarLogo } from '@automattic/components';
 import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
 import {
 	Button,

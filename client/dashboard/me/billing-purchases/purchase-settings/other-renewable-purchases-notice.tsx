@@ -200,6 +200,9 @@ export function OtherRenewablePurchasesNotice( {
 		)
 	);
 	const anotherPurchaseIsExpired = otherRenewableSitePurchases.some( isExpired );
+	const anotherPurchaseExpiryInPast = otherRenewableSitePurchases.some(
+		( otherPurchase ) => new Date( otherPurchase.expiry_date ) < new Date()
+	);
 	const expiringPurchases = otherRenewableSitePurchases
 		.filter( ( otherPurchase ) => isExpiring( otherPurchase ) || isExpired( otherPurchase ) )
 		.sort( ( a, b ) => new Date( a.expiry_date ).getTime() - new Date( b.expiry_date ).getTime() );
@@ -209,7 +212,9 @@ export function OtherRenewablePurchasesNotice( {
 	const purchaseName = currentPurchase.is_domain
 		? currentPurchase.meta ?? ''
 		: currentPurchase.product_name;
-	const expiry = getRelativeTimeString( new Date( currentPurchase.expiry_date ) );
+	const currentPurchaseExpiryDate = new Date( currentPurchase.expiry_date );
+	const currentPurchaseExpiryInPast = currentPurchaseExpiryDate < new Date();
+	const expiry = getRelativeTimeString( currentPurchaseExpiryDate );
 	const includedPurchaseName = includedPurchase.is_domain
 		? includedPurchase.meta ?? ''
 		: includedPurchase.product_name;
@@ -233,7 +238,8 @@ export function OtherRenewablePurchasesNotice( {
 			( window.location.href = getRenewUrlForPurchases( renewableSitePurchases ) );
 		const noticeActionText = __( 'Renew all' );
 
-		if ( isExpired( currentPurchase ) ) {
+		// Show expired message when expiry date is in the past.
+		if ( isExpired( currentPurchase ) || currentPurchaseExpiryInPast ) {
 			if ( currentPurchase.is_domain_registration ) {
 				noticeText = createInterpolateElement(
 					sprintf(
@@ -400,7 +406,8 @@ export function OtherRenewablePurchasesNotice( {
 		let noticeText: React.ReactNode;
 		const noticeStatus = suppressErrorStylingForCurrentPurchase ? 'info' : 'error';
 
-		if ( isExpired( currentPurchase ) ) {
+		// Show expired message when expiry date is in the past.
+		if ( isExpired( currentPurchase ) || currentPurchaseExpiryInPast ) {
 			if ( currentPurchase.is_domain_registration ) {
 				noticeText = createInterpolateElement(
 					sprintf(
@@ -520,7 +527,8 @@ export function OtherRenewablePurchasesNotice( {
 			( window.location.href = getRenewUrlForPurchases( renewableSitePurchases ) );
 		const noticeActionText = __( 'Renew all' );
 
-		if ( anotherPurchaseIsExpired ) {
+		// Show expired message when another purchase's expiry date is in the past.
+		if ( anotherPurchaseIsExpired || anotherPurchaseExpiryInPast ) {
 			if ( currentPurchase.is_domain_registration ) {
 				noticeText = createInterpolateElement(
 					sprintf(
@@ -707,27 +715,29 @@ export function OtherRenewablePurchasesNotice( {
 		const noticeActionOnClick = () =>
 			( window.location.href = getRenewUrlForPurchases( renewableSitePurchases ) );
 		const noticeActionText = __( 'Renew Now' );
-		const noticeText = anotherPurchaseIsExpired
-			? createInterpolateElement(
-					sprintf(
-						// translators: purchaseName is the name of the product, earliestOtherExpiry is a string like "3 months ago", and includedPurchaseName is the name of another product
-						__(
-							'You have <link>other upgrades</link> on this site that expired %(earliestOtherExpiry)s and will be removed soon unless you take action.'
+		// Show expired message when another purchase's expiry date is in the past.
+		const noticeText =
+			anotherPurchaseIsExpired || anotherPurchaseExpiryInPast
+				? createInterpolateElement(
+						sprintf(
+							// translators: purchaseName is the name of the product, earliestOtherExpiry is a string like "3 months ago", and includedPurchaseName is the name of another product
+							__(
+								'You have <link>other upgrades</link> on this site that expired %(earliestOtherExpiry)s and will be removed soon unless you take action.'
+							),
+							{ earliestOtherExpiry }
 						),
-						{ earliestOtherExpiry }
-					),
-					{ link }
-			  )
-			: createInterpolateElement(
-					sprintf(
-						// translators: purchaseName is the name of the product, earliestOtherExpiry is a string like "3 months ago", and includedPurchaseName is the name of another product
-						__(
-							'You have <link>other upgrades</link> on this site that will expire %(earliestOtherExpiry)s unless you take action.'
+						{ link }
+				  )
+				: createInterpolateElement(
+						sprintf(
+							// translators: purchaseName is the name of the product, earliestOtherExpiry is a string like "3 months ago", and includedPurchaseName is the name of another product
+							__(
+								'You have <link>other upgrades</link> on this site that will expire %(earliestOtherExpiry)s unless you take action.'
+							),
+							{ earliestOtherExpiry }
 						),
-						{ earliestOtherExpiry }
-					),
-					{ link }
-			  );
+						{ link }
+				  );
 
 		return (
 			<NoticeContent
@@ -786,27 +796,29 @@ export function OtherRenewablePurchasesNotice( {
 		const noticeActionOnClick = () =>
 			( window.location.href = getRenewUrlForPurchases( renewableSitePurchases ) );
 		const noticeActionText = __( 'Renew Now' );
-		const noticeText = anotherPurchaseIsExpired
-			? createInterpolateElement(
-					sprintf(
-						// translators: purchaseName is the name of the product, earliestOtherExpiry is a string like "3 months ago", and includedPurchaseName is the name of another product
-						__(
-							'You have <link>other upgrades</link> on this site that expired %(earliestOtherExpiry)s and will be removed soon unless you take action.'
+		// Show expired message when another purchase's expiry date is in the past.
+		const noticeText =
+			anotherPurchaseIsExpired || anotherPurchaseExpiryInPast
+				? createInterpolateElement(
+						sprintf(
+							// translators: purchaseName is the name of the product, earliestOtherExpiry is a string like "3 months ago", and includedPurchaseName is the name of another product
+							__(
+								'You have <link>other upgrades</link> on this site that expired %(earliestOtherExpiry)s and will be removed soon unless you take action.'
+							),
+							{ earliestOtherExpiry }
 						),
-						{ earliestOtherExpiry }
-					),
-					{ link }
-			  )
-			: createInterpolateElement(
-					sprintf(
-						// translators: purchaseName is the name of the product, earliestOtherExpiry is a string like "3 months ago", and includedPurchaseName is the name of another product
-						__(
-							'You have <link>other upgrades</link> on this site that will expire %(earliestOtherExpiry)s unless you take action.'
+						{ link }
+				  )
+				: createInterpolateElement(
+						sprintf(
+							// translators: purchaseName is the name of the product, earliestOtherExpiry is a string like "3 months ago", and includedPurchaseName is the name of another product
+							__(
+								'You have <link>other upgrades</link> on this site that will expire %(earliestOtherExpiry)s unless you take action.'
+							),
+							{ earliestOtherExpiry }
 						),
-						{ earliestOtherExpiry }
-					),
-					{ link }
-			  );
+						{ link }
+				  );
 
 		return (
 			<NoticeContent

@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { Button } from '@wordpress/components';
 import { createInterpolateElement } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
-import { differenceInCalendarDays } from 'date-fns';
+import { differenceInCalendarDays, isToday } from 'date-fns';
 import { purchaseSettingsRoute } from '../../../app/router/me';
 import Notice from '../../../components/notice';
 import { getRelativeTimeString } from '../../../utils/datetime';
@@ -84,6 +84,43 @@ export function PurchaseExpiringNotice( {
 		// included purchase (rather than the plan that it is attached to).
 		// So we have to rely on the user going to the manage purchase page
 		// for the plan to renew it there.
+		const expiryDate = new Date( currentPurchase.expiry_date );
+		const purchaseName = currentPurchase.is_domain
+			? currentPurchase.meta ?? ''
+			: currentPurchase.product_name;
+		const includedPurchaseName = includedPurchase.is_domain
+			? includedPurchase.meta ?? ''
+			: includedPurchase.product_name;
+
+		// Show expired notice when expiry date is in the past.
+		if ( expiryDate < new Date() ) {
+			return (
+				<Notice variant="error">
+					{ createInterpolateElement(
+						sprintf(
+							// translators: purchaseName is the name of the plan, includedPurchaseName is the name of the subscription included in the plan and expiry is a formatted string like "3 days ago"
+							__(
+								'Your <managePurchase>%(purchaseName)s plan</managePurchase> (which includes your %(includedPurchaseName)s subscription) expired %(expiry)s.'
+							),
+							{
+								purchaseName,
+								includedPurchaseName,
+								expiry: isToday( expiryDate ) ? __( 'today' ) : getRelativeTimeString( expiryDate ),
+							}
+						),
+						{
+							managePurchase: (
+								<Link
+									to={ purchaseSettingsRoute.fullPath }
+									params={ { purchaseId: purchase.ID } }
+								/>
+							),
+						}
+					) }
+				</Notice>
+			);
+		}
+
 		return (
 			<Notice
 				variant={
@@ -99,13 +136,9 @@ export function PurchaseExpiringNotice( {
 							'Your <managePurchase>%(purchaseName)s plan</managePurchase> (which includes your %(includedPurchaseName)s subscription) will expire and be removed from your site %(expiry)s.'
 						),
 						{
-							purchaseName: currentPurchase.is_domain
-								? currentPurchase.meta ?? ''
-								: currentPurchase.product_name,
-							includedPurchaseName: includedPurchase.is_domain
-								? includedPurchase.meta ?? ''
-								: includedPurchase.product_name,
-							expiry: getRelativeTimeString( new Date( currentPurchase.expiry_date ) ),
+							purchaseName,
+							includedPurchaseName,
+							expiry: getRelativeTimeString( expiryDate ),
 						}
 					),
 					{
@@ -151,9 +184,21 @@ function ExpiringText( { purchase }: { purchase: Purchase } ) {
 	}
 
 	const purchaseName = purchase.is_domain ? purchase.meta ?? '' : purchase.product_name;
+	const expiryDate = new Date( purchase.expiry_date );
+	const isExpiryInPast = expiryDate < new Date();
+
+	// Show expired text when expiry date is in the past.
+	if ( isExpiryInPast ) {
+		const expiry = isToday( expiryDate ) ? __( 'today' ) : getRelativeTimeString( expiryDate );
+		// translators: purchaseName is the name of the plan and expiry is a formatted string like "3 days ago" or "today".
+		return sprintf( __( '%(purchaseName)s expired %(expiry)s.' ), {
+			purchaseName,
+			expiry,
+		} );
+	}
 
 	if ( purchase.bill_period_days === SubscriptionBillPeriod.PLAN_MONTHLY_PERIOD ) {
-		const daysToExpiry = differenceInCalendarDays( new Date( purchase.expiry_date ), new Date() );
+		const daysToExpiry = differenceInCalendarDays( expiryDate, new Date() );
 
 		if ( isTemporarySitePurchase( purchase ) ) {
 			return sprintf(
@@ -180,7 +225,7 @@ function ExpiringText( { purchase }: { purchase: Purchase } ) {
 		// translators: purchaseName is the name of the plan and expiry is a formatted string like "in 3 months".
 		return sprintf( __( '%(purchaseName)s will expire and be removed %(expiry)s.' ), {
 			purchaseName,
-			expiry: getRelativeTimeString( new Date( purchase.expiry_date ) ),
+			expiry: getRelativeTimeString( expiryDate ),
 		} );
 	}
 
@@ -189,7 +234,7 @@ function ExpiringText( { purchase }: { purchase: Purchase } ) {
 		__( '%(purchaseName)s will expire and be removed from your site %(expiry)s.' ),
 		{
 			purchaseName,
-			expiry: getRelativeTimeString( new Date( purchase.expiry_date ) ),
+			expiry: getRelativeTimeString( expiryDate ),
 		}
 	);
 }
@@ -202,7 +247,20 @@ export function ExpiringLaterText( {
 	autoRenewingUpgradesAction?: () => void;
 } ) {
 	const purchaseName = purchase.is_domain ? purchase.meta ?? '' : purchase.product_name;
-	const expiry = getRelativeTimeString( new Date( purchase.expiry_date ) );
+	const expiryDate = new Date( purchase.expiry_date );
+	const isExpiryInPast = expiryDate < new Date();
+
+	// Show expired text when expiry date is in the past.
+	if ( isExpiryInPast ) {
+		const expiry = isToday( expiryDate ) ? __( 'today' ) : getRelativeTimeString( expiryDate );
+		// translators: purchaseName is the name of the plan and expiry is a formatted string like "3 days ago" or "today".
+		return sprintf( __( '%(purchaseName)s expired %(expiry)s.' ), {
+			purchaseName,
+			expiry,
+		} );
+	}
+
+	const expiry = getRelativeTimeString( expiryDate );
 
 	if ( purchase.payment_type === 'credits' ) {
 		if ( autoRenewingUpgradesAction ) {

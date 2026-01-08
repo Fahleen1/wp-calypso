@@ -3,15 +3,11 @@ import { formatCurrency } from '@automattic/number-formatters';
 import { Button, ExternalLink } from '@wordpress/components';
 import { createInterpolateElement } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
+import { isToday } from 'date-fns';
 import { useHelpCenter } from '../../app/help-center';
 import { useLocale } from '../../app/locale';
 import { Text } from '../../components/text';
-import {
-	formatDate,
-	isWithinLast,
-	isWithinNext,
-	getRelativeTimeString,
-} from '../../utils/datetime';
+import { formatDate, isWithinNext, getRelativeTimeString } from '../../utils/datetime';
 import {
 	isTemporarySitePurchase,
 	isA4ATemporarySitePurchase,
@@ -36,6 +32,19 @@ function FormattedExpiryDate( { locale, purchase }: { locale: string; purchase: 
 				dateStyle: 'long',
 			} ) }
 		</span>
+	);
+}
+
+// Renders expired status text for purchases with past expiry dates.
+function FormattedExpiredStatus( { expiryDate }: { expiryDate: Date } ) {
+	const expiredTodayText = __( 'Expired today' );
+	// translators: timeSinceExpiry is of the form "[number] [time-period] ago" i.e. "3 days ago"
+	const expiredFromNowText = sprintf( __( 'Expired %(timeSinceExpiry)s' ), {
+		timeSinceExpiry: getRelativeTimeString( expiryDate ),
+	} );
+
+	return (
+		<Text intent="error">{ isToday( expiryDate ) ? expiredTodayText : expiredFromNowText }</Text>
 	);
 }
 
@@ -259,11 +268,15 @@ export function PurchaseExpiryStatus( {
 	}
 
 	if ( isExpiring( purchase ) && ! isAkismetFreeProduct( purchase ) ) {
-		if (
-			isWithinNext( new Date( purchase.expiry_date ), 30, 'days' ) &&
-			! isRecentMonthlyPurchase( purchase )
-		) {
-			const intent = isWithinNext( new Date( purchase.expiry_date ), 7, 'days' )
+		const expiryDate = new Date( purchase.expiry_date );
+
+		// Show expired text when expiry date is in the past.
+		if ( expiryDate < new Date() ) {
+			return <FormattedExpiredStatus expiryDate={ expiryDate } />;
+		}
+
+		if ( isWithinNext( expiryDate, 30, 'days' ) && ! isRecentMonthlyPurchase( purchase ) ) {
+			const intent = isWithinNext( expiryDate, 7, 'days' )
 				? ( 'error' as const )
 				: ( 'warning' as const );
 
@@ -274,7 +287,7 @@ export function PurchaseExpiryStatus( {
 							// translators: timeUntilExpiry is a formatted expiration string like "in 30 days" and date is a formatted expiry date
 							__( 'Expires %(timeUntilExpiry)s on <date />' ),
 							{
-								timeUntilExpiry: getRelativeTimeString( new Date( purchase.expiry_date ) ),
+								timeUntilExpiry: getRelativeTimeString( expiryDate ),
 							}
 						),
 						{
@@ -301,14 +314,7 @@ export function PurchaseExpiryStatus( {
 	}
 
 	if ( isExpired( purchase ) ) {
-		const isExpiredToday = isWithinLast( new Date( purchase.expiry_date ), 24, 'hours' );
-		const expiredTodayText = __( 'Expired today' );
-		// translators: timeSinceExpiry is of the form "[number] [time-period] ago" i.e. "3 days ago"
-		const expiredFromNowText = sprintf( __( 'Expired %(timeSinceExpiry)s' ), {
-			timeSinceExpiry: getRelativeTimeString( new Date( purchase.expiry_date ) ),
-		} );
-
-		return <Text intent="error">{ isExpiredToday ? expiredTodayText : expiredFromNowText }</Text>;
+		return <FormattedExpiredStatus expiryDate={ new Date( purchase.expiry_date ) } />;
 	}
 
 	if ( isIncludedWithPlan( purchase ) ) {

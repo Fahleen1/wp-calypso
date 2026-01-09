@@ -65,11 +65,7 @@ const getFetchSitesOptions = (
 		! filters.some( ( item: Filter ) => item.field === 'is_a8c' && item.value === false );
 
 	if ( filters.find( ( item: Filter ) => item.field === 'deleted' && item.value === true ) ) {
-		return {
-			site_visibility: 'deleted',
-			include_a8c_owned: shouldIncludeA8COwned,
-			include_staging: false,
-		};
+		return { site_visibility: 'deleted', include_a8c_owned: shouldIncludeA8COwned };
 	}
 
 	return {
@@ -77,7 +73,6 @@ const getFetchSitesOptions = (
 		// See: https://github.com/Automattic/wp-calypso/pull/104220.
 		site_visibility: view.search || shouldIncludeA8COwned || isRestoringAccount ? 'all' : 'visible',
 		include_a8c_owned: shouldIncludeA8COwned,
-		include_staging: false,
 	};
 };
 
@@ -187,7 +182,6 @@ function getFetchSiteListParams(
 		sort_direction: view.sort?.direction,
 		page: view.page,
 		per_page: view.perPage,
-		include_staging: false,
 	};
 }
 

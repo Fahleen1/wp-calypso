@@ -13,12 +13,11 @@ export type FetchSiteTypes = 'all' | FetchSiteType[];
 export interface FetchSitesOptions {
 	include_a8c_owned: boolean;
 	site_visibility: 'all' | 'visible' | 'hidden' | 'deleted';
-	include_staging?: boolean;
 }
 
 export async function fetchSites(
 	site_types: FetchSiteTypes,
-	{ include_a8c_owned, site_visibility, include_staging }: FetchSitesOptions
+	{ include_a8c_owned, site_visibility }: FetchSitesOptions
 ): Promise< Site[] > {
 	const { sites } = await wpcom.req.get(
 		{
@@ -30,7 +29,6 @@ export async function fetchSites(
 			include_domain_only: false,
 			site_activity: 'active',
 			site_visibility,
-			include_staging,
 			fields: JOINED_SITE_FIELDS,
 			options: JOINED_SITE_OPTIONS,
 			filters: site_types !== 'all' ? site_types.join( ',' ) : undefined,

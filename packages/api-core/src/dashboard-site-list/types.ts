@@ -63,7 +63,6 @@ export interface FetchDashboardSiteListParams {
 	sort_direction?: 'asc' | 'desc';
 	page?: number;
 	per_page?: number;
-	include_staging?: boolean;
 }
 
 export interface FetchDashboardSiteFiltersParams {

@@ -64,9 +64,15 @@ boot( {
 	},
 	queries: {
 		sitesQuery: ( fetchSitesOptions?: FetchSitesOptions ) =>
-			sitesQuery( [ 'commerce-garden' ], fetchSitesOptions ),
+			sitesQuery( [ 'commerce-garden' ], {
+				include_staging: false,
+				...fetchSitesOptions,
+			} ),
 		dashboardSiteListQuery: ( fetchDashboardSiteListParams?: FetchDashboardSiteListParams ) =>
-			dashboardSiteListQuery( [ 'commerce-garden' ], fetchDashboardSiteListParams ),
+			dashboardSiteListQuery( [ 'commerce-garden' ], {
+				include_staging: false,
+				...fetchDashboardSiteListParams,
+			} ),
 		dashboardSiteFiltersQuery: ( fields: FetchDashboardSiteFiltersParams[ 'fields' ] ) =>
 			dashboardSiteFiltersQuery( [ 'commerce-garden' ], fields ),
 	},

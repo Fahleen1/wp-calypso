@@ -63,9 +63,16 @@ boot( {
 		siteSwitcher: () => import( '../sites/site-switcher' ),
 	},
 	queries: {
-		sitesQuery: ( fetchSiteOptions?: FetchSitesOptions ) => sitesQuery( 'all', fetchSiteOptions ),
+		sitesQuery: ( fetchSiteOptions?: FetchSitesOptions ) =>
+			sitesQuery( 'all', {
+				include_staging: false,
+				...fetchSiteOptions,
+			} ),
 		dashboardSiteListQuery: ( fetchDashboardSiteListParams?: FetchDashboardSiteListParams ) =>
-			dashboardSiteListQuery( 'all', fetchDashboardSiteListParams ),
+			dashboardSiteListQuery( 'all', {
+				include_staging: false,
+				...fetchDashboardSiteListParams,
+			} ),
 		dashboardSiteFiltersQuery: ( fields: FetchDashboardSiteFiltersParams[ 'fields' ] ) =>
 			dashboardSiteFiltersQuery( 'all', fields ),
 	},

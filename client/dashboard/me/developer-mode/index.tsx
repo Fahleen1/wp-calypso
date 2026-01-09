@@ -5,7 +5,6 @@ import {
 	__experimentalHStack as HStack,
 	__experimentalText as Text,
 	FormToggle,
-	VisuallyHidden,
 } from '@wordpress/components';
 import { useDispatch } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
@@ -64,9 +63,6 @@ export default function DeveloperModeSection() {
 						</Text>
 					</VStack>
 					<span className="developer-mode-section__toggle">
-						<VisuallyHidden as="label" htmlFor={ toggleId }>
-							{ __( 'Toggle developer mode' ) }
-						</VisuallyHidden>
 						<FormToggle
 							id={ toggleId }
 							checked={ isDevAccount }

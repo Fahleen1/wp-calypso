@@ -11,7 +11,8 @@ export function useEligibleSites() {
 			sites.filter( ( site ) => {
 				const canUpdatePlugins = Boolean( site.capabilities?.update_plugins );
 				const isAtomic = Boolean( site.is_wpcom_atomic );
-				return isAtomic && canUpdatePlugins;
+				const isStaging = Boolean( site.is_wpcom_staging_site );
+				return isAtomic && canUpdatePlugins && ! isStaging;
 			} ),
 	} );
 }

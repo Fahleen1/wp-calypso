@@ -1,0 +1,39 @@
+@import "@wordpress/base-styles/mixins";
+@import "@wordpress/base-styles/variables";
+
+.developer-mode-section__decoration {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: $grid-unit-50;
+	height: $grid-unit-50;
+	flex-shrink: 0;
+	border-radius: $radius-small;
+	overflow: hidden;
+	border: 1px solid $gray-200;
+
+	svg {
+		width: $grid-unit-30;
+		height: $grid-unit-30;
+		flex-shrink: 0;
+	}
+}
+
+.developer-mode-section__content {
+	flex: 1;
+	min-width: 0;
+
+	label {
+		cursor: pointer;
+	}
+}
+
+.developer-mode-section__toggle {
+	flex-shrink: 0;
+	margin-inline-start: auto;
+
+	.components-form-toggle {
+		transform: scale(1.25);
+		transform-origin: center;
+	}
+}

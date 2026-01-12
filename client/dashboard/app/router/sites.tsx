@@ -49,7 +49,8 @@ import { hasHostingFeature, hasPlanFeature } from '../../utils/site-features';
 import { getSiteDisplayName } from '../../utils/site-name';
 import { isSiteMigrationInProgress, getSiteMigrationState } from '../../utils/site-status';
 import { hasSiteTrialEnded } from '../../utils/site-trial';
-import { isCommerceGarden, isSelfHostedJetpackConnected } from '../../utils/site-types';
+import { getSiteTypeFeatureSupports } from '../../utils/site-type-route-supports';
+import { isSelfHostedJetpackConnected } from '../../utils/site-types';
 import { rootRoute } from './root';
 import type { AppConfig } from '../context';
 import type { DifmWebsiteContentResponse, Site } from '@automattic/api-core';
@@ -125,6 +126,15 @@ export const siteRoute = createRoute( {
 		if ( isSiteMigrationInProgress( site ) && ! location.pathname.includes( migrationUrl ) ) {
 			throw redirect( { to: migrationUrl } );
 		}
+
+		// Check site type support for matched routes
+		const siteTypeSupports = getSiteTypeFeatureSupports( site );
+		for ( const match of matches ) {
+			const required = match.staticData?.requiresSiteTypeSupport;
+			if ( required && ! siteTypeSupports[ required ] ) {
+				throw redirect( { to: overviewUrl } );
+			}
+		}
 	},
 	loader: async ( { params: { siteSlug } } ) => {
 		const site = await queryClient.ensureQueryData( siteBySlugQuery( siteSlug ) );
@@ -183,6 +193,7 @@ export const siteOverviewRoute = createRoute( {
 );
 
 export const siteDeploymentsRoute = createRoute( {
+	staticData: { requiresSiteTypeSupport: 'deployments' },
 	head: () => ( {
 		meta: [
 			{
@@ -192,12 +203,6 @@ export const siteDeploymentsRoute = createRoute( {
 	} ),
 	getParentRoute: () => siteRoute,
 	path: 'deployments',
-	beforeLoad: async ( { params: { siteSlug } } ) => {
-		const site = await queryClient.ensureQueryData( siteBySlugQuery( siteSlug ) );
-		if ( isCommerceGarden( site ) ) {
-			throw redirect( { to: `/sites/${ siteSlug }` } );
-		}
-	},
 } ).lazy( () =>
 	import( '../../sites/deployments' ).then( ( d ) =>
 		createLazyRoute( 'site-deployments' )( {
@@ -222,6 +227,7 @@ export const siteDeploymentsListRoute = createRoute( {
 );
 
 export const siteMonitoringRoute = createRoute( {
+	staticData: { requiresSiteTypeSupport: 'monitoring' },
 	head: () => ( {
 		meta: [
 			{
@@ -231,12 +237,6 @@ export const siteMonitoringRoute = createRoute( {
 	} ),
 	getParentRoute: () => siteRoute,
 	path: 'monitoring',
-	beforeLoad: async ( { params: { siteSlug } } ) => {
-		const site = await queryClient.ensureQueryData( siteBySlugQuery( siteSlug ) );
-		if ( isCommerceGarden( site ) ) {
-			throw redirect( { to: `/sites/${ siteSlug }` } );
-		}
-	},
 } ).lazy( () =>
 	import( '../../sites/monitoring' ).then( ( d ) =>
 		createLazyRoute( 'site-monitoring' )( {
@@ -246,6 +246,7 @@ export const siteMonitoringRoute = createRoute( {
 );
 
 export const siteLogsRoute = createRoute( {
+	staticData: { requiresSiteTypeSupport: 'logs' },
 	head: () => ( {
 		meta: [
 			{
@@ -255,12 +256,6 @@ export const siteLogsRoute = createRoute( {
 	} ),
 	getParentRoute: () => siteRoute,
 	path: 'logs',
-	beforeLoad: async ( { params: { siteSlug } } ) => {
-		const site = await queryClient.ensureQueryData( siteBySlugQuery( siteSlug ) );
-		if ( isCommerceGarden( site ) ) {
-			throw redirect( { to: `/sites/${ siteSlug }` } );
-		}
-	},
 } );
 
 export const siteLogsIndexRoute = createRoute( {
@@ -338,6 +333,7 @@ export const siteLogsActivityRoute = createRoute( {
 );
 
 export const siteScanRoute = createRoute( {
+	staticData: { requiresSiteTypeSupport: 'scan' },
 	head: () => ( {
 		meta: [
 			{
@@ -347,12 +343,6 @@ export const siteScanRoute = createRoute( {
 	} ),
 	getParentRoute: () => siteRoute,
 	path: 'scan',
-	beforeLoad: async ( { params: { siteSlug } } ) => {
-		const site = await queryClient.ensureQueryData( siteBySlugQuery( siteSlug ) );
-		if ( isCommerceGarden( site ) ) {
-			throw redirect( { to: `/sites/${ siteSlug }` } );
-		}
-	},
 	loader: async ( { params: { siteSlug } } ) => {
 		const site = await queryClient.ensureQueryData( siteBySlugQuery( siteSlug ) );
 		await Promise.all( [
@@ -408,6 +398,7 @@ export const siteScanHistoryRoute = createRoute( {
 );
 
 export const siteBackupsRoute = createRoute( {
+	staticData: { requiresSiteTypeSupport: 'backups' },
 	head: () => ( {
 		meta: [
 			{
@@ -417,12 +408,6 @@ export const siteBackupsRoute = createRoute( {
 	} ),
 	getParentRoute: () => siteRoute,
 	path: 'backups',
-	beforeLoad: async ( { params: { siteSlug } } ) => {
-		const site = await queryClient.ensureQueryData( siteBySlugQuery( siteSlug ) );
-		if ( isCommerceGarden( site ) ) {
-			throw redirect( { to: `/sites/${ siteSlug }` } );
-		}
-	},
 	loader: async ( { params: { siteSlug } } ) => {
 		const site = await queryClient.ensureQueryData( siteBySlugQuery( siteSlug ) );
 		// Preload activity log backup-related entries and group counts.
@@ -536,6 +521,7 @@ export const siteDomainsRoute = createRoute( {
 );
 
 export const sitePerformanceRoute = createRoute( {
+	staticData: { requiresSiteTypeSupport: 'performance' },
 	head: () => ( {
 		meta: [
 			{
@@ -545,12 +531,6 @@ export const sitePerformanceRoute = createRoute( {
 	} ),
 	getParentRoute: () => siteRoute,
 	path: 'performance',
-	beforeLoad: async ( { params: { siteSlug } } ) => {
-		const site = await queryClient.ensureQueryData( siteBySlugQuery( siteSlug ) );
-		if ( isCommerceGarden( site ) ) {
-			throw redirect( { to: `/sites/${ siteSlug }` } );
-		}
-	},
 } ).lazy( () =>
 	import( '../../sites/performance' ).then( ( d ) =>
 		createLazyRoute( 'site-performance' )( {
@@ -1270,57 +1250,30 @@ export const createSitesRoutes = ( config: AppConfig ) => {
 		siteMigrationOverviewRoute,
 		siteSSHMigrationCompleteRoute,
 		siteSSHMigrationFailedRoute,
+		siteDeploymentsRoute.addChildren( [ siteDeploymentsListRoute ] ),
+		sitePerformanceRoute,
+		siteMonitoringRoute,
+		siteLogsRoute.addChildren( [
+			siteLogsIndexRoute,
+			siteLogsPhpRoute,
+			siteLogsServerRoute,
+			siteLogsActivityRoute,
+		] ),
+		siteBackupsRoute.addChildren( [
+			siteBackupsIndexRoute,
+			siteBackupDetailRoute.addChildren( [
+				siteBackupDetailIndexRoute,
+				siteBackupRestoreRoute,
+				siteBackupDownloadRoute,
+			] ),
+		] ),
+		siteScanRoute.addChildren( [
+			siteScanIndexRoute,
+			siteScanActiveThreatsRoute,
+			siteScanHistoryRoute,
+		] ),
+		siteDomainsRoute,
 	];
-
-	if ( config.supports.sites.deployments ) {
-		siteRoutes.push( siteDeploymentsRoute.addChildren( [ siteDeploymentsListRoute ] ) );
-	}
-
-	if ( config.supports.sites.performance ) {
-		siteRoutes.push( sitePerformanceRoute );
-	}
-
-	if ( config.supports.sites.monitoring ) {
-		siteRoutes.push( siteMonitoringRoute );
-	}
-
-	if ( config.supports.sites.logs ) {
-		siteRoutes.push(
-			siteLogsRoute.addChildren( [
-				siteLogsIndexRoute,
-				siteLogsPhpRoute,
-				siteLogsServerRoute,
-				siteLogsActivityRoute,
-			] )
-		);
-	}
-
-	if ( config.supports.sites.backups ) {
-		siteRoutes.push(
-			siteBackupsRoute.addChildren( [
-				siteBackupsIndexRoute,
-				siteBackupDetailRoute.addChildren( [
-					siteBackupDetailIndexRoute,
-					siteBackupRestoreRoute,
-					siteBackupDownloadRoute,
-				] ),
-			] )
-		);
-	}
-
-	if ( config.supports.sites.scan ) {
-		siteRoutes.push(
-			siteScanRoute.addChildren( [
-				siteScanIndexRoute,
-				siteScanActiveThreatsRoute,
-				siteScanHistoryRoute,
-			] )
-		);
-	}
-
-	if ( config.supports.sites.domains ) {
-		siteRoutes.push( siteDomainsRoute );
-	}
 
 	if ( config.supports.sites.settings ) {
 		const settingsRoutes: AnyRoute[] = [ siteSettingsIndexRoute, siteSettingsTransferSiteRoute ];

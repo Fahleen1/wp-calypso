@@ -66,15 +66,16 @@ export const sitesRoute = createRoute( {
 	getParentRoute: () => rootRoute,
 	path: 'sites',
 	loader: async ( { context } ) => {
-		// Preload the default sites list response without blocking.
+		const tasks: Promise< unknown >[] = [];
+
+		tasks.push( queryClient.ensureQueryData( isAutomatticianQuery() ) );
+		tasks.push( queryClient.ensureQueryData( rawUserPreferencesQuery() ) );
+
 		if ( ! isEnabled( 'dashboard/v2/es-site-list' ) ) {
-			queryClient.prefetchQuery( context.config.queries.sitesQuery() );
+			tasks.push( queryClient.ensureQueryData( context.config.queries.sitesQuery() ) );
 		}
 
-		await Promise.all( [
-			queryClient.ensureQueryData( isAutomatticianQuery() ),
-			queryClient.ensureQueryData( rawUserPreferencesQuery() ),
-		] );
+		await Promise.all( tasks );
 	},
 } );
 

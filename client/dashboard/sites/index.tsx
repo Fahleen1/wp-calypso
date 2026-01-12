@@ -34,6 +34,7 @@ import {
 	recordViewChanges,
 	sanitizeFields,
 } from './dataviews';
+import EmptySitesState from './empty-sites-state';
 import { InviteAcceptedFlashMessage } from './invite-accepted-flash-message';
 import noSitesIllustration from './no-sites-illustration.svg';
 import { SitesNotices } from './notices';
@@ -299,6 +300,12 @@ export default function Sites() {
 
 	const emptyTitle = hasFilterOrSearch ? __( 'No sites found' ) : __( 'No sites' );
 
+	const esSiteListEnabled = isEnabled( 'dashboard/v2/es-site-list' );
+
+	const hasSites = esSiteListEnabled
+		? !! sites__ES && sites__ES.length > 0
+		: !! sites && sites.length > 0;
+
 	let emptyDescription = __( 'Get started by creating a new site.' );
 	if ( view.search ) {
 		emptyDescription = sprintf(
@@ -375,13 +382,15 @@ export default function Sites() {
 					<PageHeader
 						title={ __( 'Sites' ) }
 						actions={
-							<Button
-								variant="primary"
-								onClick={ () => setIsModalOpen( true ) }
-								__next40pxDefaultSize
-							>
-								{ __( 'Add new site' ) }
-							</Button>
+							! hasSites ? null : (
+								<Button
+									variant="primary"
+									onClick={ () => setIsModalOpen( true ) }
+									__next40pxDefaultSize
+								>
+									{ __( 'Add new site' ) }
+								</Button>
+							)
 						}
 					/>
 				}
@@ -392,47 +401,49 @@ export default function Sites() {
 					</>
 				}
 			>
-				{ isEnabled( 'dashboard/v2/es-site-list' ) ? (
-					<SitesDataViews< DashboardSiteListSite >
-						getItemId={ ( item ) => '' + item.blog_id?.toString() + item.url?.value }
-						view={ view }
-						sites={ filteredData__ES }
-						fields={ fields__ES }
-						// TODO: actions={ actions }
-						isLoading={ isLoadingSites || ( isPlaceholderData && hasNoData ) }
-						empty={ emptyState }
-						paginationInfo={ paginationInfo__ES }
-						renderItemLink={ ( { item, ...props } ) => (
-							<SiteLink__ES
-								{ ...props }
-								site={ item }
-								onClick={ () => recordTracksEvent( 'calypso_dashboard_sites_item_click' ) }
-							/>
-						) }
-						onChangeView={ handleViewChange }
-						onResetView={ resetView }
-					/>
-				) : (
-					<SitesDataViews< Site >
-						getItemId={ ( item ) => item.ID.toString() }
-						view={ view }
-						sites={ filteredData }
-						fields={ fields }
-						actions={ actions }
-						isLoading={ isLoadingSites || ( isPlaceholderData && hasNoData ) }
-						empty={ emptyState }
-						paginationInfo={ paginationInfo }
-						onChangeView={ handleViewChange }
-						onResetView={ resetView }
-						renderItemLink={ ( { item, ...props } ) => (
-							<SiteLink
-								{ ...props }
-								site={ item }
-								onClick={ () => recordTracksEvent( 'calypso_dashboard_sites_item_click' ) }
-							/>
-						) }
-					/>
-				) }
+				{ ! isLoadingSites && ! hasSites && <EmptySitesState /> }
+				{ ( isLoadingSites || hasSites ) &&
+					( esSiteListEnabled ? (
+						<SitesDataViews< DashboardSiteListSite >
+							getItemId={ ( item ) => '' + item.blog_id?.toString() + item.url?.value }
+							view={ view }
+							sites={ filteredData__ES }
+							fields={ fields__ES }
+							// TODO: actions={ actions }
+							isLoading={ isLoadingSites || ( isPlaceholderData && hasNoData ) }
+							empty={ emptyState }
+							paginationInfo={ paginationInfo__ES }
+							renderItemLink={ ( { item, ...props } ) => (
+								<SiteLink__ES
+									{ ...props }
+									site={ item }
+									onClick={ () => recordTracksEvent( 'calypso_dashboard_sites_item_click' ) }
+								/>
+							) }
+							onChangeView={ handleViewChange }
+							onResetView={ resetView }
+						/>
+					) : (
+						<SitesDataViews< Site >
+							getItemId={ ( item ) => item.ID.toString() }
+							view={ view }
+							sites={ filteredData }
+							fields={ fields }
+							actions={ actions }
+							isLoading={ isLoadingSites || ( isPlaceholderData && hasNoData ) }
+							empty={ emptyState }
+							paginationInfo={ paginationInfo }
+							onChangeView={ handleViewChange }
+							onResetView={ resetView }
+							renderItemLink={ ( { item, ...props } ) => (
+								<SiteLink
+									{ ...props }
+									site={ item }
+									onClick={ () => recordTracksEvent( 'calypso_dashboard_sites_item_click' ) }
+								/>
+							) }
+						/>
+					) ) }
 			</PageLayout>
 			{ /* ExPlat's Evergreen A/A Test Experiment:
 			 *
